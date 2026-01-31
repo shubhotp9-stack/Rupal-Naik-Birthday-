@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Happy Birthday Rupal Naik — Demo</title>
+  <title>Happy Birthday Rupal Naik </title>
   <style>
     :root { --card-shadow: 0 30px 60px rgba(255,105,180,0.22); }
     body { margin: 0; overflow: hidden; min-height: 100vh;
@@ -19,7 +19,13 @@
            z-index: 50; transform: scale(1); transition: transform 180ms ease; }
     h1 { color: #ff4f9a; margin: 0 0 6px; font-size: 1.6rem; }
     .message { font-size: 1.05rem; color: #555; margin: 8px 0 12px; }
-    video { width: 100%; border-radius: 14px; margin-top: 14px; background: #000; }
+    .birthday-img {
+  width: 100%;
+  border-radius: 14px;
+  margin-top: 14px;
+  object-fit: cover;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
     .footer { margin-top: 12px; color: #888; font-size: 0.95rem; }
     canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
     #hearts { z-index: 10; } #confetti { z-index: 70; }
@@ -42,12 +48,31 @@
   <!-- Card -->
   <div class="card" id="card" role="region" aria-labelledby="cardTitle">
     <h1 id="cardTitle">🎀 Happy Birthday Rupal Naik 🎀</h1>
-    <p class="message">You make the world softer just by being in it 💕 This little space was made only for you.</p>
+    <p class="message">My princess you are & always will mean the world to me.May all your wishes & desire come ture.
+      I hope you receive all the happiness & love you deserve.
+      I know i can be stubborn & frustrating at times, but how can you blame a heart that only know to love completely,
+      knowing that you will never be it's forever. You make me call you my princess 
+      when in actuality I wanted to make a queen & So we could have princesses.
+      Although we aren't together, we did share some priceless & mesmerising moments together which i will cherish 
+      till the end my life. Your warmth & embrace was so soothing, when we first interacted during college days. 
+      Everytime you came over to stay, my heart skipped a beat. & now i don't even remember the last time you slept over,
+      it feels like an eternity. Nowadays if & when we meet it's like just for a minute or so. 
+      I crave you in ways I can't say, my soul bleed for you. You are the most intimate i have become with any girl. 
+      I won't dare hold any girls hand, but we have gotten so close yet still so far away. 
 
-    <!-- Demo video element (will be filled with generated blob URL) -->
-    <video id="greetingVideo" controls playsinline webkit-playsinline></video>
+      
+      
+      You make the world softer just by being in it 💕 This is only for you my ❤️.</p>
 
-    <p class="footer">Always smiling because of you 🌷</p>
+<!-- Birthday image -->
+<img
+  id="birthdayImage"
+  src="1000171083.jpg"
+  alt="Birthday photo"
+  class="birthday-img"
+/>
+
+    <p class="footer">Always keep smiling 🌷</p>
   </div>
 
   <script>
