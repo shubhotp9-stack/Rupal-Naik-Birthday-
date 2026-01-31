@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Rupal Naik — Demo</title>
+  <style>
+    :root { --card-shadow: 0 30px 60px rgba(255,105,180,0.22); }
+    body { margin: 0; overflow: hidden; min-height: 100vh;
+           display: flex; justify-content: center; align-items: center;
+           background: radial-gradient(circle,#ffd6e8,#ffb3d9);
+           font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .controls { position: fixed; top: 14px; right: 16px; z-index: 60; display: flex; gap: 8px; }
+    .controls button { background: rgba(255,255,255,0.96); border: 0; padding: 8px 12px;
+                       border-radius: 8px; font-size: 0.95rem; cursor: pointer;
+                       box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+    .card { background: rgba(255,255,255,0.95); padding: 28px; border-radius: 26px;
+           width: min(92vw,520px); text-align: center; box-shadow: var(--card-shadow);
+           z-index: 50; transform: scale(1); transition: transform 180ms ease; }
+    h1 { color: #ff4f9a; margin: 0 0 6px; font-size: 1.6rem; }
+    .message { font-size: 1.05rem; color: #555; margin: 8px 0 12px; }
+    video { width: 100%; border-radius: 14px; margin-top: 14px; background: #000; }
+    .footer { margin-top: 12px; color: #888; font-size: 0.95rem; }
+    canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    #hearts { z-index: 10; } #confetti { z-index: 70; }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } canvas { display: none; } }
+  </style>
+</head>
+<body>
+  <!-- Controls -->
+  <div class="controls" aria-hidden="false">
+    <button id="playBtn" aria-pressed="false" aria-label="Play or pause music">Play</button>
+    <button id="muteBtn" aria-pressed="true" aria-label="Toggle mute">Unmute</button>
+    <button id="genVideoBtn" aria-label="Generate demo video">Generate Demo Video</button>
+    <button id="downloadBtn" aria-label="Download demo video" disabled>Download Video</button>
+  </div>
+
+  <!-- Decorative canvases -->
+  <canvas id="hearts" role="img" aria-label="Decorative floating hearts"></canvas>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Card -->
+  <div class="card" id="card" role="region" aria-labelledby="cardTitle">
+    <h1 id="cardTitle">🎀 Happy Birthday Rupal Naik 🎀</h1>
+    <p class="message">You make the world softer just by being in it 💕 This little space was made only for you.</p>
+
+    <!-- Demo video element (will be filled with generated blob URL) -->
+    <video id="greetingVideo" controls playsinline webkit-playsinline></video>
+
+    <p class="footer">Always smiling because of you 🌷</p>
+  </div>
+
+  <script>
+  /* ========= Audio: tiny demo generated with Web Audio API ========= */
+  (function () {
+    // We'll generate a short looping gentle tone (sine + small noise) via WebAudio.
+    // Playback must be started/resumed by user gesture on many browsers.
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioState = {
+      ctx: null,
+      master: null,
+      osc: null,
+      gain: null,
+      playing: false,
+      muted: true
+    };
+
+    const playBtn = document.getElementById('playBtn');
+    const muteBtn = document.getElementById('muteBtn');
+
+    function setupAudio() {
+      if (audioState.ctx) return;
+      const ctx = new AudioContext();
+      const master = ctx.createGain();
+      master.gain.value = 0.0001; // start effectively muted until unmuted
+      master.connect(ctx.destination);
+      // create a soft pulsing tone using oscillator + LFO on gain
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = 360; // base frequency
+      const gain = ctx.createGain();
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(master);
+
+      // subtle LFO to add warmth
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.5; // slow pulse
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.02;
+      lfo.connect(lfoGain);
+      lfoGain.connect(gain.gain);
+
+      osc.start();
+      lfo.start();
+
+      audioState.ctx = ctx;
+      audioState.master = master;
+      audioState.osc = osc;
+      audioState.gain = gain;
+    }
+
+    async function playAudio() {
+      setupAudio();
+      if (audioState.ctx.state === 'suspended') {
+        try { await audioState.ctx.resume(); } catch (e) { /* ignore */ }
+      }
+      audioState.master.gain.setTargetAtTime(audioState.muted ? 0.0001 : 1.0, audioState.ctx.currentTime, 0.05);
+      audioState.playing = true;
+    }
+
+    function pauseAudio() {
+      if (!audioState.ctx) return;
+      audioState.master.gain.setTargetAtTime(0.0001, audioState.ctx.currentTime, 0.05);
+      audioState.playing = false;
+    }
+
+    playBtn.addEventListener('click', async () => {
+      if (!audioState.playing) {
+        await playAudio();
+        playBtn.textContent = 'Pause';
+        playBtn.setAttribute('aria-pressed', 'true');
+        // trigger confetti on first actual start
+        if (!window.__confettiFired) {
+          window.__confettiFired = true;
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.__triggerConfetti && window.__triggerConfetti();
+        }
+      } else {
+        pauseAudio();
+        playBtn.textContent = 'Play';
+        playBtn.setAttribute('aria-pressed', 'false');
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      audioState.muted = !audioState.muted;
+      if (audioState.master) audioState.master.gain.setTargetAtTime(audioState.muted ? 0.0001 : 1.0, audioState.ctx.currentTime, 0.05);
+      muteBtn.textContent = audioState.muted ? 'Unmute' : 'Mute';
+      muteBtn.setAttribute('aria-pressed', String(!audioState.muted));
+    });
+
+    // Try to resume audio silently to increase chance of immediate playback (best-effort)
+    window.addEventListener('load', () => {
+      try {
+        setupAudio();
+        audioState.ctx && audioState.ctx.suspend && audioState.ctx.suspend();
+      } catch (e) { /* ignore */ }
+    });
+  })();
+  </script>
+
+  <script>
+  /* ========= Hearts animation (responsive + hi-DPI) ========= */
+  (function () {
+    const canvas = document.getElementById('hearts'); if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let DPR = Math.max(1, window.devicePixelRatio || 1), width = 0, height = 0;
+    let hearts = [], maxHearts = 40;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    class Heart {
+      constructor() { this.reset(true); }
+      reset(initial) {
+        this.size = (Math.random() * 14 + 8);
+        this.x = Math.random() * width;
+        this.y = height + Math.random() * (initial ? 200 : 60);
+        this.speed = Math.random() * 0.6 + 0.4;
+        this.alpha = 0.55 + Math.random() * 0.45;
+        this.swing = (Math.random() * 2 - 1) * (Math.random() * 0.4);
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.fillStyle = `rgba(255,105,180,${this.alpha})`;
+        ctx.beginPath();
+        const s = this.size;
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-s, -s, -s * 2, s / 2, 0, s);
+        ctx.bezierCurveTo(s * 2, s / 2, s, -s, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+      update(dt) {
+        this.y -= this.speed * (dt * 0.06);
+        this.x += Math.sin((this.y + this.swing) * 0.02) * 0.6;
+        if (this.y < -60) this.reset(false);
+        this.draw();
+      }
+    }
+
+    function resize() {
+      DPR = Math.max(1, window.devicePixelRatio || 1);
+      width = Math.ceil(window.innerWidth);
+      height = Math.ceil(window.innerHeight);
+      canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+      canvas.width = Math.ceil(width * DPR); canvas.height = Math.ceil(height * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      maxHearts = window.innerWidth < 480 ? 18 : 40;
+      if (hearts.length < maxHearts) for (let i = 0; i < maxHearts - hearts.length; i++) hearts.push(new Heart());
+      else hearts = hearts.slice(0, maxHearts);
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(resize));
+    resize();
+    for (let i = 0; i < maxHearts; i++) hearts.push(new Heart());
+    if (reduced) {
+      ctx.clearRect(0, 0, width, height);
+      hearts.slice(0, 8).forEach((h, i) => { h.y = height * 0.3 + i * 18; h.x = width * (0.1 + (i / 12)); h.draw(); });
+      return;
+    }
+    let last = performance.now();
+    function loop(now) {
+      const dt = now - last; last = now;
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < hearts.length; i++) hearts[i].update(dt);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+
+  <script>
+  /* ========= Confetti (small burst) ========= */
+  (function () {
+    const canvas = document.getElementById('confetti'); if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let DPR = Math.max(1, window.devicePixelRatio || 1), w = 0, h = 0;
+    let particles = []; const colors = ['#ff4f9a','#ffd166','#6ad1ff','#b285ff','#ffb3d9','#88e77a'];
+    const gravity = 0.35, drag = 0.995;
+    function resize() { DPR=Math.max(1,window.devicePixelRatio||1); w=Math.ceil(window.innerWidth); h=Math.ceil(window.innerHeight); canvas.style.width=w+'px'; canvas.style.height=h+'px'; canvas.width=Math.ceil(w*DPR); canvas.height=Math.ceil(h*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); }
+    window.addEventListener('resize', resize); resize();
+    function spawn(x = w / 2, y = h / 3, count = 80) { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; for (let i = 0; i < count; i++) { const angle = Math.random() * Math.PI * 2; const speed = 2 + Math.random() * 6; particles.push({ x: x + (Math.random() - 0.5) * 20, y: y + (Math.random() - 0.5) * 20, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2, size: 6 + Math.random() * 8, color: colors[Math.floor(Math.random() * colors.length)], life: 60 + Math.random() * 40, rotation: Math.random() * Math.PI * 2, wobble: Math.random() * 0.08 }); } }
+    function update() { ctx.clearRect(0,0,w,h); for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.vy += gravity; p.vx *= drag; p.vy *= drag; p.x += p.vx; p.y += p.vy; p.rotation += p.wobble; p.life--; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rotation); ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); ctx.restore(); if (p.life <= 0 || p.y > h + 40) particles.splice(i, 1); } requestAnimationFrame(update); }
+    requestAnimationFrame(update);
+    window.__triggerConfetti = function (opts) { opts = opts || {}; const rect = document.getElementById('card').getBoundingClientRect(); const x = (opts.x != null) ? opts.x : (rect.left + rect.width / 2); const y = (opts.y != null) ? opts.y : (rect.top + rect.height / 3); spawn(x, y, opts.count || 80); };
+    const card = document.getElementById('card'); if (card) card.addEventListener('click', () => { if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.__triggerConfetti({ count: 60 }); });
+  })();
+  </script>
+
+  <script>
+  /* ========= Video: generate a short demo webm by recording the hearts canvas ======== */
+  (function () {
+    const genBtn = document.getElementById('genVideoBtn');
+    const dlBtn = document.getElementById('downloadBtn');
+    const videoEl = document.getElementById('greetingVideo');
+    const heartsCanvas = document.getElementById('hearts');
+
+    async function generateDemoVideo() {
+      if (!heartsCanvas.captureStream) {
+        alert('Your browser does not support canvas capture (MediaRecorder). Demo video generation is not available.');
+        return;
+      }
+      genBtn.disabled = true;
+      genBtn.textContent = 'Generating...';
+
+      const stream = heartsCanvas.captureStream(30);
+      if (typeof AudioContext !== 'undefined') {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const dst = ac.createMediaStreamDestination();
+          const o = ac.createOscillator();
+          o.frequency.value = 0;
+          const g = ac.createGain(); g.gain.value = 0;
+          o.connect(g); g.connect(dst); o.start();
+          if (dst.stream && dst.stream.getAudioTracks) { dst.stream.getAudioTracks().forEach(t => stream.addTrack(t)); }
+        } catch (e) { }
+      }
+
+      const chunks = [];
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      let recorder;
+      try { recorder = new MediaRecorder(stream, { mimeType: mime }); } catch (e) { try { recorder = new MediaRecorder(stream); } catch (err) { alert('MediaRecorder unsupported: ' + err.message); genBtn.disabled = false; genBtn.textContent = 'Generate Demo Video'; return; } }
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => { const blob = new Blob(chunks, { type: mime }); const url = URL.createObjectURL(blob); videoEl.src = url; videoEl.play().catch(() => { }); dlBtn.disabled = false; dlBtn.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'demo_video.webm'; a.click(); }; genBtn.disabled = false; genBtn.textContent = 'Generate Demo Video'; };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 1600);
+    }
+
+    genBtn.addEventListener('click', () => generateDemoVideo());
+  })();
+  </script>
+  
+</body>
+</html>
